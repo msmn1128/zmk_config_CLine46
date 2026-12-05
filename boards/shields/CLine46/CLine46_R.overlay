@@ -99,7 +99,7 @@
 // 一度 DYA Studio で変更すると、そちらが保存されて以後優先される。
 &scroll_runtime_input_processor {
     scale-multiplier = <1>;
-    scale-divisor = <8>;
+    scale-divisor = <20>;
 };
 
 // ポインター(マウス)の初期倍率。DYA Studio で保存した値があれば、そちらが優先される。
