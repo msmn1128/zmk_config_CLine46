@@ -67,6 +67,8 @@
             >;
         };
 
+        // BT 0 selects Android, BT 1 Mac, BT 2 to 4 Windows (modules/os-layer).
+        // Layer 5 + A/S/D changes only the OS layer.
         // 1: Mac overrides (select: layer 5 + S)
         mac_layer {
             display-name = "Mac";

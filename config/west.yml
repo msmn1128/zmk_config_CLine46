@@ -73,7 +73,8 @@ manifest:
       revision: main
     - name: zmk-rgbled-widget
       remote: caksoylar
-      revision: main
+      # main @ 2026-07-09. modules/os-layer uses its internals, so keep it pinned
+      revision: e6b467792a1dabef8cfa5c9fd26bfefc9c16662b
     - name: zmk-feature-non-lipo-battery-management
       remote: takamaru-fpv
       revision: voltage_division
