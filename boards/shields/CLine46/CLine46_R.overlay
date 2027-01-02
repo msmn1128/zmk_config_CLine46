@@ -53,7 +53,8 @@
         reg = <0>;
         spi-max-frequency = <2000000>;
         irq-gpios = <&xiao_d 8 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-        cpi = <600>;
+        // 600 から 4 倍に細かくした分は、下の listener の 1/4 で戻す
+        cpi = <2400>;
         //swap-xy;
         evt-type = <INPUT_EV_REL>;
         x-input-code = <INPUT_REL_X>;
@@ -65,6 +66,7 @@
 &trackball_listener {
     status = "okay";
     input-processors =<&mouse_runtime_input_processor>,
+        <&zip_xy_scaler 1 4>,                               //cpi を 4 倍にした分を戻す(速さは同じで動きが細かくなる)
         //<&zip_xy_transform INPUT_TRANSFORM_Y_INVERT>;         //Y軸反転
         //<&zip_xy_transform INPUT_TRANSFORM_XY_SWAP>,        //X軸とY軸の入れ替え
         <&zip_xy_transform INPUT_TRANSFORM_X_INVERT>;       //X軸反転
@@ -80,6 +82,7 @@
             <&zip_xy_to_scroll_mapper>,                         //スクロールモードに変更
             <&zip_scroll_transform INPUT_TRANSFORM_X_INVERT>,   //スクロールのX軸反転
             //<&zip_scroll_transform INPUT_TRANSFORM_Y_INVERT>,   //スクロールのY軸反転
+            <&zip_scroll_scaler 1 4>,                           //cpi を 4 倍にした分を戻す
             <&scroll_runtime_input_processor>;                  //スクロール量・軸スナップをDYA Studioから調整可能に
     };
 };
@@ -95,11 +98,15 @@
 // されているため、ここで参照して初めて firmware に組み込まれる。参照が無いと
 // DYA Studio のプロセッサ一覧にも現れない。
 //
-// 下の初期値は従来の <&zip_scroll_scaler 1 8> と同じ 1/8 倍。
+// 下の初期値は 1/20 倍で、縦方向に固定する。横に大きく転がすと固定が外れ、
+// 止めると約 1 秒で縦の固定に戻る。
 // 一度 DYA Studio で変更すると、そちらが保存されて以後優先される。
 &scroll_runtime_input_processor {
     scale-multiplier = <1>;
     scale-divisor = <20>;
+    axis-snap-mode = <2>;            // 2 = 縦(AXIS_SNAP_MODE_Y)
+    axis-snap-threshold = <100>;     // 固定が外れる横の移動量(600 cpi 換算で約 4 mm)
+    axis-snap-timeout-ms = <1000>;
 };
 
 // ポインター(マウス)の初期倍率。DYA Studio で保存した値があれば、そちらが優先される。
